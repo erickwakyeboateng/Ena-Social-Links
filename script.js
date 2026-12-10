@@ -4,17 +4,34 @@ const controls = document.querySelector(".gallery-controls");
 const count = document.querySelector(".gallery-count");
 const currentPhoto = count.querySelector("span");
 const playButton = document.querySelector(".gallery-play");
+const selector = document.querySelector(".gallery-selector");
+const photoButtons = slides.map((slide, index) => {
+    const button = document.createElement("button");
+    const caption = slide.querySelector("figcaption").textContent;
+    button.type = "button";
+    button.setAttribute("aria-label", `Show photo ${index + 1}: ${caption}`);
+    button.setAttribute("aria-controls", "gallery-stage");
+    return button;
+});
 const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
 let photoIndex = 0;
 let inView = false;
 let playback = "auto";
 let slideshowTimer;
 
-function movePhoto(direction) {
+function showPhoto(index) {
+    if (index === photoIndex) return;
+
     slides[photoIndex].setAttribute("aria-hidden", "true");
-    photoIndex = (photoIndex + direction + slides.length) % slides.length;
+    photoButtons[photoIndex].removeAttribute("aria-current");
+    photoIndex = index;
     slides[photoIndex].removeAttribute("aria-hidden");
+    photoButtons[photoIndex].setAttribute("aria-current", "true");
     currentPhoto.textContent = String(photoIndex + 1);
+}
+
+function movePhoto(direction) {
+    showPhoto((photoIndex + direction + slides.length) % slides.length);
 }
 
 function syncSlideshow() {
@@ -28,7 +45,9 @@ function syncSlideshow() {
         slideshowTimer = undefined;
     }
 
-    playButton.textContent = shouldPlay || playback === "manual" ? "Pause slideshow" : "Play slideshow";
+    const action = shouldPlay || playback === "manual" ? "Pause" : "Play";
+    playButton.textContent = action;
+    playButton.setAttribute("aria-label", `${action} slideshow`);
     count.setAttribute("aria-live", shouldPlay ? "off" : "polite");
 }
 
@@ -51,13 +70,14 @@ new IntersectionObserver(([entry]) => {
 document.addEventListener("visibilitychange", syncSlideshow);
 motionPreference.addEventListener("change", syncSlideshow);
 
-function navigatePhoto(direction) {
-    pauseSlideshow();
-    movePhoto(direction);
-}
-
-document.querySelector(".gallery-prev").addEventListener("click", () => navigatePhoto(-1));
-document.querySelector(".gallery-next").addEventListener("click", () => navigatePhoto(1));
+photoButtons.forEach((button, index) => {
+    button.addEventListener("click", () => {
+        pauseSlideshow();
+        showPhoto(index);
+    });
+});
+photoButtons[photoIndex].setAttribute("aria-current", "true");
+selector.append(...photoButtons);
 stage.addEventListener("focus", pauseSlideshow);
 controls.addEventListener("focusin", (event) => {
     if (event.target !== playButton) pauseSlideshow();
@@ -66,7 +86,8 @@ stage.addEventListener("keydown", (event) => {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
 
     event.preventDefault();
-    navigatePhoto(event.key === "ArrowRight" ? 1 : -1);
+    pauseSlideshow();
+    movePhoto(event.key === "ArrowRight" ? 1 : -1);
 });
 controls.hidden = false;
 
