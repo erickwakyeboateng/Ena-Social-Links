@@ -69,3 +69,43 @@ stage.addEventListener("keydown", (event) => {
     navigatePhoto(event.key === "ArrowRight" ? 1 : -1);
 });
 controls.hidden = false;
+
+async function refreshFacebookCards() {
+    const list = document.querySelector(".facebook-posts");
+    const response = await fetch(list.dataset.feedUrl, { cache: "no-cache" });
+    if (!response.ok) return;
+
+    const posts = await response.json();
+    if (!Array.isArray(posts) || posts.length !== 3) return;
+
+    const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" });
+    const cards = Array.from(list.children);
+    const updatedCards = posts.map((post, index) => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(post.date) || typeof post.title !== "string" || !post.title.trim() || typeof post.summary !== "string") {
+            throw new Error("Invalid Facebook card data.");
+        }
+        const link = new URL(post.url);
+        if (link.protocol !== "https:" || !["facebook.com", "www.facebook.com", "web.facebook.com", "m.facebook.com"].includes(link.hostname)) {
+            throw new Error("Invalid Facebook post link.");
+        }
+
+        const card = cards[index].cloneNode(true);
+        const date = card.querySelector("time");
+        const summary = card.querySelector("p");
+        const readMore = card.querySelector("a");
+        date.dateTime = post.date;
+        date.textContent = dateFormat.format(new Date(post.date));
+        card.querySelector("h3").textContent = post.title;
+        summary.textContent = post.summary;
+        summary.hidden = !post.summary;
+        readMore.href = link.href;
+        readMore.setAttribute("aria-label", `Read post on Facebook: ${post.title}`);
+        return card;
+    });
+
+    if (!list.contains(document.activeElement)) list.replaceChildren(...updatedCards);
+}
+
+refreshFacebookCards().catch(() => {
+    // The saved cards remain available if the feed cannot be loaded.
+});

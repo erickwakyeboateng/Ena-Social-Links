@@ -1,0 +1,35 @@
+name: Refresh Facebook cards
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: facebook-card-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6.1.0
+      - name: Fetch latest published posts
+        env:
+          FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
+        run: node .github/scripts/refresh-facebook-posts.mjs
+      - name: Publish updated cards
+        run: |
+          if git diff --quiet -- facebook-posts.json; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- facebook-posts.json
+          git commit -m 'Refresh ENA Ghana Facebook cards'
+          git push origin HEAD:main
