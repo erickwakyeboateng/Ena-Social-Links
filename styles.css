@@ -4,8 +4,11 @@
     --white: #fff;
     --ink: #202b2d;
     --slate: #486066;
+    --slate-dark: #2d4146;
     --gold: #ffc300;
     --gold-dark: #edb500;
+    --gold-muted: #fff4d6;
+    --gold-border: #d4bb79;
     --subtle: #f3f2ec;
     --line: #dfdfd6;
     --body-font: "Source Sans 3", "Segoe UI", Arial, sans-serif;
@@ -151,25 +154,28 @@ h2 {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 3.125rem;
-    padding: 0.65rem 1.1rem;
+    min-height: 3.25rem;
+    padding: 0.65rem 1.25rem;
     border: 1px solid transparent;
-    border-radius: 0.25rem;
+    border-radius: 0.5rem;
     font-weight: 700;
     text-align: center;
     text-decoration: none;
-    transition: background-color 150ms ease, border-color 150ms ease;
+    transition: background-color 150ms ease, box-shadow 150ms ease;
 }
 
 .button-primary {
+    border-color: #a77500;
     background: var(--gold);
-    color: #20250f;
+    color: var(--ink);
+    box-shadow: 0 2px 0 #a77500;
 }
 
 .button-secondary {
-    border-color: var(--slate);
-    background: var(--white);
-    color: var(--ink);
+    border-color: var(--slate-dark);
+    background: var(--slate-dark);
+    color: var(--white);
+    box-shadow: 0 2px 0 var(--ink);
 }
 
 .button-primary:hover {
@@ -177,7 +183,11 @@ h2 {
 }
 
 .button-secondary:hover {
-    background: var(--subtle);
+    background: var(--slate);
+}
+
+.button:active {
+    box-shadow: none;
 }
 
 .social {
@@ -200,21 +210,24 @@ h2 {
 .social-link {
     display: flex;
     align-items: center;
-    min-height: 3rem;
+    justify-content: center;
+    min-height: 3.25rem;
     padding: 0.5rem 1rem;
-    border: 1px solid var(--line);
-    border-radius: 0.25rem;
-    background: var(--white);
+    border: 1px solid var(--gold-border);
+    border-radius: 0.5rem;
+    background: var(--gold-muted);
     font-weight: 700;
     text-decoration: none;
     transition: background-color 150ms ease, border-color 150ms ease;
 }
 
 .social-link:hover {
-    border-color: var(--slate);
-    background: var(--subtle);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+    border-color: #a77500;
+    background: #ffe8ab;
+}
+
+.social-link:active {
+    background: #ffdc82;
 }
 
 .gallery-heading,
@@ -318,16 +331,23 @@ h2 {
     background: var(--ink);
 }
 
-.gallery-play {
+.gallery-controls .gallery-play {
     grid-column: 3;
     justify-self: end;
-    min-width: 3rem;
-    padding-inline: 0.35rem;
+    min-width: 3.65rem;
+    padding-inline: 0.65rem;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    background: var(--subtle);
 }
 
-.gallery-play:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+.gallery-controls .gallery-play:hover {
+    border-color: var(--gold-border);
+    background: var(--gold-muted);
+}
+
+.gallery-controls .gallery-play:active {
+    background: #ffe8ab;
 }
 
 .gallery-controls button:focus-visible {
@@ -452,7 +472,7 @@ h2 {
     }
 
     .button {
-        padding-inline: 0.7rem;
+        padding-inline: 0.9rem;
         font-size: 1rem;
     }
 
