@@ -1,8 +1,6 @@
 const stage = document.querySelector(".gallery-stage");
 const slides = Array.from(stage.children);
 const controls = document.querySelector(".gallery-controls");
-const count = document.querySelector(".gallery-count");
-const currentPhoto = count.querySelector("span");
 const playButton = document.querySelector(".gallery-play");
 const selector = document.querySelector(".gallery-selector");
 const photoButtons = slides.map((slide, index) => {
@@ -27,7 +25,6 @@ function showPhoto(index) {
     photoIndex = index;
     slides[photoIndex].removeAttribute("aria-hidden");
     photoButtons[photoIndex].setAttribute("aria-current", "true");
-    currentPhoto.textContent = String(photoIndex + 1);
 }
 
 function movePhoto(direction) {
@@ -48,7 +45,6 @@ function syncSlideshow() {
     const action = shouldPlay || playback === "manual" ? "Pause" : "Play";
     playButton.textContent = action;
     playButton.setAttribute("aria-label", `${action} slideshow`);
-    count.setAttribute("aria-live", shouldPlay ? "off" : "polite");
 }
 
 function pauseSlideshow() {

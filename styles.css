@@ -280,14 +280,9 @@ h2 {
     display: none;
 }
 
-.gallery-count {
-    color: var(--slate);
-    font-size: 0.875rem;
-    font-variant-numeric: tabular-nums;
-}
-
 .gallery-selector {
     display: flex;
+    grid-column: 2;
 }
 
 .gallery-controls button {
@@ -324,6 +319,7 @@ h2 {
 }
 
 .gallery-play {
+    grid-column: 3;
     justify-self: end;
     min-width: 3rem;
     padding-inline: 0.35rem;
