@@ -7,9 +7,9 @@ const playButton = document.querySelector(".gallery-play");
 const selector = document.querySelector(".gallery-selector");
 const photoButtons = slides.map((slide, index) => {
     const button = document.createElement("button");
-    const caption = slide.querySelector("figcaption").textContent;
+    const description = slide.querySelector("img").alt;
     button.type = "button";
-    button.setAttribute("aria-label", `Show photo ${index + 1}: ${caption}`);
+    button.setAttribute("aria-label", `Show photo ${index + 1}: ${description}`);
     button.setAttribute("aria-controls", "gallery-stage");
     return button;
 });
